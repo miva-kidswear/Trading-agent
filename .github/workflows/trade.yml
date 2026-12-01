@@ -1,0 +1,45 @@
+name: Crypto Paper Trading Agent
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip trading agent
+        run: unzip -o crypto-trading-agent.zip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: crypto_trading_agent
+        run: pip install -r requirements.txt
+
+      - name: Run 4-agent trading cycle
+        working-directory: crypto_trading_agent
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          SYMBOLS: "BTC/USD,ETH/USD,SOL/USD"
+          ORDER_NOTIONAL_USD: "1000"
+          MAX_POSITION_USD: "2500"
+          DRY_RUN: "false"
+        run: python main.py
+
+      - name: Upload trade logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trade-logs-${{ github.run_number }}
+          path: crypto_trading_agent/logs/
+          retention-days: 14
+          
