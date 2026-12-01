@@ -30,6 +30,7 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           SYMBOLS: "BTC/USD,ETH/USD,SOL/USD"
+          TIMEFRAME_MINUTES: "30"
           ORDER_NOTIONAL_USD: "1000"
           MAX_POSITION_USD: "2500"
           DRY_RUN: "false"
