@@ -2,7 +2,7 @@ name: Crypto Paper Trading Agent
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip trading agent
-        run: unzip -o crypto-trading-agent.zip
+        run: unzip -o "crypto-trading-agent (1).zip"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -24,15 +24,21 @@ jobs:
         working-directory: crypto_trading_agent
         run: pip install -r requirements.txt
 
-      - name: Run 4-agent trading cycle
+      - name: Run 7-agent fast burst (10 mins, 60s checks)
         working-directory: crypto_trading_agent
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          SYMBOLS: "BTC/USD,ETH/USD,SOL/USD"
-          TIMEFRAME_MINUTES: "30"
-          ORDER_NOTIONAL_USD: "1000"
+          SYMBOLS: "BTC/USD,ETH/USD,SOL/USD,AVAX/USD,LINK/USD,DOGE/USD"
+          TIMEFRAME_MINUTES: "5"
+          BASE_ORDER_USD: "1000"
           MAX_POSITION_USD: "2500"
+          MAX_TOTAL_EXPOSURE_USD: "12000"
+          STOP_LOSS_PCT: "1.2"
+          TAKE_PROFIT_PCT: "2.2"
+          TRAILING_LOCK_PCT: "0.9"
+          LOOP_MINUTES: "10"
+          INTERVAL_SECONDS: "60"
           DRY_RUN: "false"
         run: python main.py
 
@@ -43,4 +49,3 @@ jobs:
           name: trade-logs-${{ github.run_number }}
           path: crypto_trading_agent/logs/
           retention-days: 14
-          
